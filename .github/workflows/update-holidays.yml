@@ -1,0 +1,44 @@
+name: 自動更新台灣國定假日資料
+
+on:
+  schedule:
+    # 分散每月 3 次且避開 UTC 整點尖峰，同時重置 60 天無活動停用計時器
+    # 每月 3 日 台灣時間 03:17 (UTC 前一日 19:17)
+    - cron: '17 19 2 * *'
+    # 每月 14 日 台灣時間 04:23 (UTC 前一日 20:23)
+    - cron: '23 20 13 * *'
+    # 每月 25 日 台灣時間 02:41 (UTC 前一日 18:41)
+    - cron: '41 18 24 * *'
+  workflow_dispatch: # 允許管理員隨時於 GitHub 後台手動觸發
+
+permissions:
+  contents: write
+
+jobs:
+  update-holidays:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 簽出專案程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 抓取並驗證國定假日資料
+        run: python scripts/update_holidays.py
+
+      - name: 提交並推送更新至專案
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/holidays.json
+          if git diff --staged --quiet; then
+            echo "data/holidays.json 無任何變更，略過提交。"
+          else
+            TODAY_TPE=$(TZ='Asia/Taipei' date +'%Y-%m-%d')
+            git commit -m "chore: 自動檢核並更新國定假日資料 (${TODAY_TPE})"
+            git push
+          fi
