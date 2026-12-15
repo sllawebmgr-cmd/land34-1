@@ -10,8 +10,8 @@
       --card: #ffffff;
       --text: #111827;          /* 極深灰，對比度 > 15:1 */
       --muted: #4b5563;         /* 次要文字，對比度 > 7:1 */
-      --border: #94a3b8;        /* 卡片邊框 */
-      --input-border: #64748b;  /* 表單元件邊框，對比度 > 4.5:1 */
+      --border: #94a3b8;        /* 卡片裝飾邊框 */
+      --input-border: #64748b;  /* 互動元件邊框，對比度 > 4.5:1（符合 AA 1.4.11） */
       --primary: #1d4ed8;       /* 主色，對比度 6.7:1 */
       --primary-hover: #1e40af;
       --primary-soft: #eff6ff;
@@ -96,7 +96,7 @@
       border-radius: var(--radius);
       padding: 24px 28px;
       box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .hero-top {
@@ -109,8 +109,8 @@
 
     .badge {
       display: inline-block;
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.8);
       color: #ffffff;
       font-size: 0.85rem;
       font-weight: 700;
@@ -129,6 +129,23 @@
       margin: 0;
       font-size: 0.95rem;
       color: #f8fafc;
+    }
+
+    /* 外部假日資料載入狀態列 */
+    .data-status {
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    .data-status.is-fallback {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn);
     }
 
     .toolbar {
@@ -286,7 +303,7 @@
 
     .result-box {
       background: #f8fafc;
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--input-border);
       border-radius: 10px;
       padding: 16px;
       text-align: center;
@@ -345,7 +362,7 @@
     }
 
     .check-item {
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--input-border);
       border-radius: 10px;
       padding: 14px;
       margin-bottom: 12px;
@@ -432,6 +449,7 @@
         padding: 14px 16px;
       }
       header.hero p, .badge { color: #000000; border-color: #000000; background: #ffffff; }
+      .data-status { background: #ffffff; color: #000000; border-color: #000000; }
       .card {
         box-shadow: none;
         border: 1px solid #666666;
@@ -452,7 +470,7 @@
   <div class="container">
     <header class="hero" role="banner">
       <div class="hero-top">
-        <span class="badge">100% 離線單檔工具｜內建 2025–2027 台灣國定假日</span>
+        <span class="badge" id="holidayCoverageBadge">國定假日自動同步工具｜載入資料中…</span>
         <span class="badge">依據：土地法 §34-1 / 民法 §120、§122</span>
       </div>
       <h1>土地法 34-1 存證信函 15 天急診室</h1>
@@ -461,13 +479,18 @@
 
     <noscript>
       <div class="alert alert-danger" role="alert">
-        <strong>提醒：</strong>您的瀏覽器目前未啟用 JavaScript，本工具需要啟用 JavaScript 才能即時計算 15 天法定截止日與顯示排雷建議。
+        <strong>【提醒】</strong>您的瀏覽器目前未啟用 JavaScript，本工具需要啟用 JavaScript 才能即時計算 15 天法定截止日與顯示排雷建議。
       </div>
     </noscript>
 
     <main id="main-content" tabindex="-1">
       <!-- 報讀軟體即時狀態通知區 -->
-      <div id="srStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+      <div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- 外部假日資料同步狀態提示（供視覺與報讀軟體同步掌握資料版本） -->
+      <div id="dataStatusBanner" class="data-status" role="status" aria-live="polite" aria-atomic="true">
+        正在載入最新台灣國定假日與補行上班日資料…
+      </div>
 
       <div class="toolbar no-print" role="region" aria-label="快速測試範例與列印工具列">
         <span class="toolbar-label" id="toolbarLabel">快速帶入測試範例：</span>
@@ -485,14 +508,14 @@
 
           <div class="form-group">
             <label for="caseName">案件備註（選填，列印備忘單用）</label>
-            <input type="text" id="caseName" placeholder="例如：基隆市信義區某段 123 地號共有土地" />
+            <input type="text" id="caseName" placeholder="例如：臺北市士林區某段 123 地號共有土地" />
           </div>
 
           <div class="form-group">
             <label for="receivedDate">接到出賣通知（送達）日期（必填）</label>
             <input type="date" id="receivedDate" aria-describedby="receivedDateHint" onchange="calculate()" />
             <div id="receivedDateHint" class="hint">
-              說明：依民法第 120 條第 2 項，始日不算入，自送達日「隔天」起算第 1 天。
+              說明：依民法第 120 條第 2 項，始日不算入，自送達日「隔天」起算第 1 天。系統會自動判斷國定假日與補行上班日。
             </div>
           </div>
 
@@ -541,7 +564,8 @@
             </tbody>
           </table>
 
-          <div id="holidayNote" class="alert alert-warn" style="display:none;" aria-live="polite"></div>
+          <div id="holidayNote" class="alert alert-warn" style="display:none;" aria-live="polite" aria-atomic="true"></div>
+          <div id="yearRangeWarning" class="alert alert-warn" role="alert" style="display:none;"></div>
         </section>
       </div>
 
@@ -612,7 +636,7 @@
         </fieldset>
 
         <div id="riskSummary" class="alert alert-ok" style="margin-top:14px;" aria-live="polite" aria-atomic="true">
-          <strong>目前排雷狀態（安全）：</strong>尚未勾選任何風險項目。若條件均明確且無爭議，請務必於法定截止日前以「雙掛號存證信函」明確回覆。
+          <strong>【安全】目前排雷狀態：</strong>尚未勾選任何風險項目。若條件均明確且無爭議，請務必於法定截止日前以「雙掛號存證信函」明確回覆。
         </div>
       </section>
 
@@ -628,69 +652,75 @@
       </section>
     </main>
 
-    <footer class="footer-note" role="contentinfo">
-      本工具為離線試算與法規常識檢核輔助，內建 2025–2027 年台灣國定假日資料（實際放假日仍以行政院人事行政總處最新公告為準）。個案如涉高額不動產或複雜法律爭議，請務必諮詢專業律師或地政士。
+    <footer class="footer-note" role="contentinfo" id="footerNote">
+      本工具為試算與法規常識檢核輔助，實際放假日與補班日仍以行政院人事行政總處最新公告為準。個案如涉高額不動產或複雜法律爭議，請務必諮詢專業律師或地政士。
     </footer>
   </div>
 
   <script>
-    // 2025-2027 台灣國定假日與補假清單 (YYYY-MM-DD: 名稱)
-    const TW_HOLIDAYS = {
-      // 2025
-      "2025-01-01": "中華民國開國紀念日（元旦）",
-      "2025-01-27": "農曆春節調整放假",
-      "2025-01-28": "農曆除夕",
-      "2025-01-29": "農曆春節初一",
-      "2025-01-30": "農曆春節初二",
-      "2025-01-31": "農曆春節初三",
-      "2025-02-28": "和平紀念日",
-      "2025-04-03": "兒童節補假",
-      "2025-04-04": "民族掃墓節（清明節）",
-      "2025-05-01": "勞動節（銀行及多數機關休假參考）",
-      "2025-05-30": "端午節補假",
-      "2025-05-31": "端午節",
-      "2025-10-06": "中秋節",
-      "2025-10-10": "國慶日",
-
-      // 2026
-      "2026-01-01": "中華民國開國紀念日（元旦）",
-      "2026-02-16": "農曆除夕",
-      "2026-02-17": "農曆春節初一",
-      "2026-02-18": "農曆春節初二",
-      "2026-02-19": "農曆春節初三",
-      "2026-02-20": "農曆春節補假",
-      "2026-02-27": "和平紀念日補假",
-      "2026-02-28": "和平紀念日",
-      "2026-04-03": "兒童節補假",
-      "2026-04-04": "兒童節",
-      "2026-04-05": "民族掃墓節（清明節）",
-      "2026-04-06": "清明節補假",
-      "2026-05-01": "勞動節",
-      "2026-06-19": "端午節",
-      "2026-09-25": "中秋節",
-      "2026-10-09": "國慶日補假",
-      "2026-10-10": "國慶日",
-
-      // 2027
-      "2027-01-01": "中華民國開國紀念日（元旦）",
-      "2027-02-05": "農曆除夕",
-      "2027-02-06": "農曆春節初一",
-      "2027-02-07": "農曆春節初二",
-      "2027-02-08": "農曆春節初三",
-      "2027-02-09": "農曆春節補假",
-      "2027-02-10": "農曆春節補假",
-      "2027-02-28": "和平紀念日",
-      "2027-03-01": "和平紀念日補假",
-      "2027-04-04": "兒童節",
-      "2027-04-05": "民族掃墓節（清明節）",
-      "2027-04-06": "兒童節補假",
-      "2027-05-01": "勞動節",
-      "2027-06-09": "端午節",
-      "2027-09-15": "中秋節",
-      "2027-10-10": "國慶日",
-      "2027-10-11": "國慶日補假"
+    // 內建靜態備援假日資料（當外部 data/holidays.json 暫時無法連線時自動降級使用）
+    const FALLBACK_CALENDAR_DATA = {
+      source: "內建離線備援資料（行政院人事行政總處辦公日曆表）",
+      lastChecked: "2026-12-15",
+      lastDataChanged: "2026-12-15",
+      coveredYears: [2025, 2026, 2027],
+      holidays: {
+        "2025-01-01": "中華民國開國紀念日（元旦）",
+        "2025-01-27": "農曆春節調整放假",
+        "2025-01-28": "農曆除夕",
+        "2025-01-29": "農曆春節初一",
+        "2025-01-30": "農曆春節初二",
+        "2025-01-31": "農曆春節初三",
+        "2025-02-28": "和平紀念日",
+        "2025-04-03": "兒童節補假",
+        "2025-04-04": "民族掃墓節（清明節）",
+        "2025-05-01": "勞動節（銀行及多數機關休假參考）",
+        "2025-05-30": "端午節補假",
+        "2025-05-31": "端午節",
+        "2025-10-06": "中秋節",
+        "2025-10-10": "國慶日",
+        "2026-01-01": "中華民國開國紀念日（元旦）",
+        "2026-02-16": "農曆除夕",
+        "2026-02-17": "農曆春節初一",
+        "2026-02-18": "農曆春節初二",
+        "2026-02-19": "農曆春節初三",
+        "2026-02-20": "農曆春節補假",
+        "2026-02-27": "和平紀念日補假",
+        "2026-02-28": "和平紀念日",
+        "2026-04-03": "兒童節補假",
+        "2026-04-04": "兒童節",
+        "2026-04-05": "民族掃墓節（清明節）",
+        "2026-04-06": "清明節補假",
+        "2026-05-01": "勞動節",
+        "2026-06-19": "端午節",
+        "2026-09-25": "中秋節",
+        "2026-10-09": "國慶日補假",
+        "2026-10-10": "國慶日",
+        "2027-01-01": "中華民國開國紀念日（元旦）",
+        "2027-02-05": "農曆除夕",
+        "2027-02-06": "農曆春節初一",
+        "2027-02-07": "農曆春節初二",
+        "2027-02-08": "農曆春節初三",
+        "2027-02-09": "農曆春節補假",
+        "2027-02-10": "農曆春節補假",
+        "2027-02-28": "和平紀念日",
+        "2027-03-01": "和平紀念日補假",
+        "2027-04-04": "兒童節",
+        "2027-04-05": "民族掃墓節（清明節）",
+        "2027-04-06": "兒童節補假",
+        "2027-05-01": "勞動節",
+        "2027-06-09": "端午節",
+        "2027-09-15": "中秋節",
+        "2027-10-10": "國慶日",
+        "2027-10-11": "國慶日補假"
+      },
+      makeupWorkdays: {
+        "2025-02-08": "補行上班日（農曆春節調整）"
+      }
     };
 
+    // 目前啟用中的行事曆資料
+    let calendarData = FALLBACK_CALENDAR_DATA;
     const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
     function announceSR(msg) {
@@ -728,11 +758,84 @@
 
     function getRestReason(date) {
       const iso = formatDateISO(date);
-      if (TW_HOLIDAYS[iso]) return TW_HOLIDAYS[iso];
+      // 先判斷是否為補行上班日（即使是週六也不得順延）
+      if (calendarData.makeupWorkdays && calendarData.makeupWorkdays[iso]) {
+        return null;
+      }
+      if (calendarData.holidays && calendarData.holidays[iso]) {
+        return calendarData.holidays[iso];
+      }
       const day = date.getDay();
       if (day === 6) return "星期六";
       if (day === 0) return "星期日";
       return null;
+    }
+
+    function formatYearRange(years) {
+      if (!Array.isArray(years) || years.length === 0) return "未定";
+      const sorted = [...years].sort((a, b) => a - b);
+      if (sorted.length === 1) return `${sorted[0]} 年`;
+      return `${sorted[0]}–${sorted[sorted.length - 1]} 年`;
+    }
+
+    function updateCalendarMetaUI(isFallback) {
+      const yearsLabel = formatYearRange(calendarData.coveredYears);
+      const checkedDate = calendarData.lastChecked || "未知";
+
+      const badge = document.getElementById("holidayCoverageBadge");
+      badge.textContent = isFallback
+        ? `離線備援模式｜涵蓋 ${yearsLabel} 台灣國定假日`
+        : `自動同步假日｜涵蓋 ${yearsLabel}（檢核：${checkedDate}）`;
+
+      const banner = document.getElementById("dataStatusBanner");
+      if (isFallback) {
+        banner.className = "data-status is-fallback";
+        banner.setAttribute("role", "alert");
+        banner.setAttribute("aria-live", "assertive");
+        banner.innerHTML =
+          `<strong>【離線備援模式】</strong>目前無法讀取外部假日檔案，已自動切換為內建 ${yearsLabel} 備援國定假日資料（最後建檔：${checkedDate}）。`;
+      } else {
+        banner.className = "data-status";
+        banner.setAttribute("role", "status");
+        banner.setAttribute("aria-live", "polite");
+        banner.innerHTML =
+          `<strong>【假日資料已同步】</strong>涵蓋 ${yearsLabel} 台灣國定假日與補行上班日｜資料來源：${calendarData.source}｜最後自動檢核日：${checkedDate}。`;
+      }
+
+      const footer = document.getElementById("footerNote");
+      footer.textContent =
+        `本工具為試算與法規常識檢核輔助，目前套用 ${yearsLabel} 台灣國定假日與補行上班日資料（最後檢核日：${checkedDate}；實際放假日仍以行政院人事行政總處最新公告為準）。個案如涉高額不動產或複雜法律爭議，請務必諮詢專業律師或地政士。`;
+    }
+
+    async function loadExternalHolidays() {
+      const todayCompact = formatDateISO(new Date()).replace(/-/g, "");
+      const url = `./data/holidays.json?v=${todayCompact}`;
+      try {
+        const resp = await fetch(url, { cache: "no-cache" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+
+        if (!data || typeof data.holidays !== "object" || !Array.isArray(data.coveredYears)) {
+          throw new Error("假日資料格式不符");
+        }
+
+        calendarData = {
+          source: data.source || "行政院人事行政總處辦公日曆表",
+          lastChecked: data.lastChecked || "",
+          lastDataChanged: data.lastDataChanged || "",
+          coveredYears: data.coveredYears,
+          holidays: data.holidays || {},
+          makeupWorkdays: data.makeupWorkdays || {}
+        };
+        updateCalendarMetaUI(false);
+        calculate();
+        announceSR(`已載入最新國定假日資料，涵蓋 ${formatYearRange(calendarData.coveredYears)}，試算結果已更新。`);
+      } catch (err) {
+        console.warn("外部假日檔載入失敗，切換為內建備援資料：", err);
+        calendarData = FALLBACK_CALENDAR_DATA;
+        updateCalendarMetaUI(true);
+        calculate();
+      }
     }
 
     function updateDeliveryWarning() {
@@ -742,16 +845,16 @@
 
       if (method === "registered") {
         box.classList.add("alert-ok");
-        box.innerHTML = "<strong>送達判定（標準）：</strong>以本人、同居人、受僱人或大樓管理員實際簽收之日為送達日。請務必保留信封與掛號執據。";
+        box.innerHTML = "<strong>【標準】送達判定：</strong>以本人、同居人、受僱人或大樓管理員實際簽收之日為送達日。請務必保留信封與掛號執據。";
       } else if (method === "post_hold") {
         box.classList.add("alert-warn");
-        box.innerHTML = "<strong>送達警示（郵局招領）：</strong>實務上私人間存證信函之郵局招領，與法院訴訟文書之寄存送達效力不同。若已領取，以「實際領取日」起算；若刻意不領致退回，實務偶有爭議，建議保守起見以招領通知單投遞日估算並儘速處理。";
+        box.innerHTML = "<strong>【注意】送達警示（郵局招領）：</strong>實務上私人間存證信函之郵局招領，與法院訴訟文書之寄存送達效力不同。若已領取，以「實際領取日」起算；若刻意不領致退回，實務偶有爭議，建議保守起見以招領通知單投遞日估算並儘速處理。";
       } else if (method === "public_notice") {
         box.classList.add("alert-danger");
-        box.innerHTML = "<strong>高風險警示（公示送達）：</strong>公示送達須經法定程序公告，依民法第 97 條及民事訴訟法規定，國內通常於公告滿 <strong>20 日</strong>（國外 60 日）翌日起發生送達效力。請確認上方輸入的是「公示送達生效日」，而非公告第一天！";
+        box.innerHTML = "<strong>【高風險】公示送達警示：</strong>公示送達須經法定程序公告，依民法第 97 條及民事訴訟法規定，國內通常於公告滿 <strong>20 日</strong>（國外 60 日）翌日起發生送達效力。請確認上方輸入的是「公示送達生效日」，而非公告第一天！";
       } else {
         box.classList.add("alert-danger");
-        box.innerHTML = "<strong>高風險警示（非正式通知）：</strong>平信、LINE 或口頭通知在法律上易生「是否合法送達」及「何時到達」之舉證爭議。請立刻截圖保全證據，並從嚴以收到訊息當天為基準，儘早寄出正式存證信函自保。";
+        box.innerHTML = "<strong>【高風險】非正式通知警示：</strong>平信、LINE 或口頭通知在法律上易生「是否合法送達」及「何時到達」之舉證爭議。請立刻截圖保全證據，並從嚴以收到訊息當天為基準，儘早寄出正式存證信函自保。";
       }
     }
 
@@ -760,6 +863,7 @@
 
       const inputVal = document.getElementById("receivedDate").value;
       const received = parseLocalDate(inputVal);
+      const yearRangeWarning = document.getElementById("yearRangeWarning");
 
       if (!received) {
         document.getElementById("finalDeadlineText").textContent = "請選擇送達日期";
@@ -769,6 +873,7 @@
         document.getElementById("outRawEnd").textContent = "-";
         document.getElementById("outExtension").textContent = "-";
         document.getElementById("holidayNote").style.display = "none";
+        yearRangeWarning.style.display = "none";
         return;
       }
 
@@ -785,6 +890,9 @@
         finalEnd = addDays(finalEnd, 1);
       }
 
+      const finalIso = formatDateISO(finalEnd);
+      const isFinalMakeup = Boolean(calendarData.makeupWorkdays && calendarData.makeupWorkdays[finalIso]);
+
       document.getElementById("finalDeadlineText").textContent = formatDateDisplay(finalEnd);
       document.getElementById("outReceived").textContent = formatDateDisplay(received);
       document.getElementById("outStart").textContent = formatDateDisplay(startDay);
@@ -795,12 +903,32 @@
         document.getElementById("outExtension").innerHTML =
           `<strong style="color:var(--warn);">已順延 ${skippedReasons.length} 天</strong>（依民法 §122）`;
         holidayNote.style.display = "block";
-        holidayNote.innerHTML =
-          `<strong>順延明細：</strong>原第 15 日適逢休息日，自動順延至次一上班日。<br>` +
+        let noteHtml =
+          `<strong>【順延明細】</strong>原第 15 日適逢休息日，自動順延至次一上班日。<br>` +
           skippedReasons.map(r => `• ${r}`).join("<br>");
+        if (isFinalMakeup) {
+          noteHtml += `<br>• 備註：最終截止日為「${calendarData.makeupWorkdays[finalIso]}」，依法屬辦公日。`;
+        }
+        holidayNote.innerHTML = noteHtml;
+      } else if (isFinalMakeup) {
+        document.getElementById("outExtension").innerHTML =
+          `<strong style="color:var(--primary-text);">無須順延</strong>（當日為${calendarData.makeupWorkdays[finalIso]}）`;
+        holidayNote.style.display = "none";
       } else {
         document.getElementById("outExtension").textContent = "無須順延（原第 15 日為一般上班日）";
         holidayNote.style.display = "none";
+      }
+
+      // 檢查試算年份是否超出目前假日檔涵蓋範圍
+      const covered = Array.isArray(calendarData.coveredYears) ? calendarData.coveredYears : [];
+      const checkYears = Array.from(new Set([rawEnd.getFullYear(), finalEnd.getFullYear()]));
+      const missingYears = checkYears.filter(y => !covered.includes(y));
+      if (missingYears.length > 0) {
+        yearRangeWarning.style.display = "block";
+        yearRangeWarning.innerHTML =
+          `<strong>【年份提醒】</strong>目前系統尚未收錄 <strong>${missingYears.join("、")} 年</strong>國定假日資料，上述結果僅依星期六、日自動順延試算；實際放假日請以行政院人事行政總處公告為準。`;
+      } else {
+        yearRangeWarning.style.display = "none";
       }
 
       // 倒數天數計算（以使用者裝置今日為準）
@@ -811,15 +939,15 @@
 
       const badge = document.getElementById("countdownBadge");
       if (diffDays < 0) {
-        badge.innerHTML = `<span class="status-pill pill-danger">已逾期 ${Math.abs(diffDays)} 天（請立即檢視送達是否合法）</span>`;
+        badge.innerHTML = `<span class="status-pill pill-danger">【已逾期】超過 ${Math.abs(diffDays)} 天（請立即檢視送達是否合法）</span>`;
       } else if (diffDays === 0) {
-        badge.innerHTML = `<span class="status-pill pill-danger">今天就是最後截止日！請立刻處理</span>`;
+        badge.innerHTML = `<span class="status-pill pill-danger">【緊急】今天就是最後截止日！請立刻處理</span>`;
       } else if (diffDays <= 3) {
-        badge.innerHTML = `<span class="status-pill pill-danger">極度緊急：僅剩 ${diffDays} 天（須注意郵寄到達時間）</span>`;
+        badge.innerHTML = `<span class="status-pill pill-danger">【極度緊急】僅剩 ${diffDays} 天（須注意郵寄到達時間）</span>`;
       } else if (diffDays <= 7) {
-        badge.innerHTML = `<span class="status-pill pill-warn">警戒期：剩餘 ${diffDays} 天（建議本週內寄出存證信函）</span>`;
+        badge.innerHTML = `<span class="status-pill pill-warn">【警戒期】剩餘 ${diffDays} 天（建議本週內寄出存證信函）</span>`;
       } else {
-        badge.innerHTML = `<span class="status-pill pill-ok">時間尚充裕：剩餘 ${diffDays} 天</span>`;
+        badge.innerHTML = `<span class="status-pill pill-ok">【安全】時間尚充裕：剩餘 ${diffDays} 天</span>`;
       }
     }
 
@@ -840,13 +968,13 @@
       summary.className = "alert";
       if (count === 0) {
         summary.classList.add("alert-ok");
-        summary.innerHTML = "<strong>目前排雷狀態（安全）：</strong>尚未勾選任何風險項目。若條件均明確且無爭議，請務必於法定截止日前以「雙掛號存證信函」明確回覆。";
+        summary.innerHTML = "<strong>【安全】目前排雷狀態：</strong>尚未勾選任何風險項目。若條件均明確且無爭議，請務必於法定截止日前以「雙掛號存證信函」明確回覆。";
       } else if (count === 1) {
         summary.classList.add("alert-warn");
-        summary.innerHTML = `<strong>目前排雷狀態（中度風險 — 已勾選 ${count} 項）：</strong>案件存在實務常見爭議點，請詳閱上方展開的排雷建議，切勿草率寄出帶有條件或錯誤措辭的存證信函。`;
+        summary.innerHTML = `<strong>【中度風險】已勾選 ${count} 項：</strong>案件存在實務常見爭議點，請詳閱上方展開的排雷建議，切勿草率寄出帶有條件或錯誤措辭的存證信函。`;
       } else {
         summary.classList.add("alert-danger");
-        summary.innerHTML = `<strong>目前排雷狀態（高度風險 — 已勾選 ${count} 項）：</strong>本案涉及多項法律爭點，極易因回覆方式不當喪失優先購買權。強烈建議列印本頁備忘單，儘速攜帶存證信函與謄本諮詢專業律師或地政士！`;
+        summary.innerHTML = `<strong>【高度風險】已勾選 ${count} 項：</strong>本案涉及多項法律爭點，極易因回覆方式不當喪失優先購買權。強烈建議列印本頁備忘單，儘速攜帶存證信函與謄本諮詢專業律師或地政士！`;
       }
     }
 
@@ -887,12 +1015,13 @@
       announceSR("已重設全部欄位與勾選項目。");
     }
 
-    // 預設帶入今天日期方便立即使用
+    // 初始化：先預設帶入今日日期並計算，同時非同步載入最新外部假日資料
     (function init() {
       const now = new Date();
       document.getElementById("receivedDate").value = formatDateISO(now);
-      calculate();
       updateChecklist();
+      calculate();
+      loadExternalHolidays();
     })();
   </script>
 </body>
