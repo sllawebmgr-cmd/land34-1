@@ -11,7 +11,7 @@
       --text: #111827;          /* 極深灰，對比度 > 15:1 */
       --muted: #4b5563;         /* 次要文字，對比度 > 7:1 */
       --border: #94a3b8;        /* 卡片裝飾邊框 */
-      --input-border: #64748b;  /* 互動元件邊框，對比度 > 4.5:1（符合 AA 1.4.11） */
+      --input-border: #64748b;  /* 互動元件邊框，對比度 > 4.5:1 */
       --primary: #1d4ed8;       /* 主色，對比度 6.7:1 */
       --primary-hover: #1e40af;
       --primary-soft: #eff6ff;
@@ -25,6 +25,8 @@
       --ok: #166534;            /* 安全深綠，對比度 > 6.8:1 */
       --ok-bg: #f0fdf4;
       --ok-border: #16a34a;
+      --notice-bg: #f8fafc;
+      --notice-border: #334155;
       --focus-ring: #1d4ed8;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
       --radius: 12px;
@@ -44,7 +46,6 @@
       line-height: 1.65;
     }
 
-    /* 無障礙：跳到主要內容連結 */
     .skip-link {
       position: absolute;
       top: -100px;
@@ -65,7 +66,6 @@
       outline-offset: 2px;
     }
 
-    /* 無障礙：僅供螢幕閱讀器讀取 */
     .sr-only {
       position: absolute;
       width: 1px;
@@ -78,7 +78,6 @@
       border: 0;
     }
 
-    /* 統一鍵盤焦點樣式 */
     :focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
@@ -131,7 +130,25 @@
       color: #f8fafc;
     }
 
-    /* 外部假日資料載入狀態列 */
+    .hero-meta-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 0.86rem;
+      color: #f1f5f9;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-meta-note a {
+      color: #ffffff;
+      font-weight: 700;
+      text-underline-offset: 3px;
+    }
+
     .data-status {
       border-radius: 10px;
       padding: 10px 14px;
@@ -427,12 +444,70 @@
       margin-bottom: 10px;
     }
 
-    footer.footer-note {
+    /* 清晰醒目的 AI 輔助產製與免責聲明區塊 */
+    .notice-card {
+      background: var(--notice-bg);
+      border: 1.5px solid var(--notice-border);
+      border-left: 6px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .notice-card h2 {
+      margin: 0 0 14px;
+      font-size: 1.12rem;
+      color: var(--text);
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 10px;
+    }
+
+    .notice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .notice-grid { grid-template-columns: 1fr; }
+    }
+
+    .notice-block {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .notice-block h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: var(--primary-text);
+    }
+
+    .notice-block.is-disclaimer h3 {
+      color: var(--warn);
+    }
+
+    .notice-block p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .notice-source {
+      margin: 14px 0 0;
       font-size: 0.88rem;
       color: var(--muted);
+    }
+
+    footer.footer-note {
+      font-size: 0.86rem;
+      color: var(--muted);
       text-align: center;
-      margin-top: 24px;
-      padding-top: 16px;
+      margin-top: 20px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
     }
 
@@ -448,17 +523,26 @@
         box-shadow: none;
         padding: 14px 16px;
       }
-      header.hero p, .badge { color: #000000; border-color: #000000; background: #ffffff; }
-      .data-status { background: #ffffff; color: #000000; border-color: #000000; }
-      .card {
+      header.hero p, .badge, .hero-meta-note, .hero-meta-note a {
+        color: #000000;
+        border-color: #000000;
+        background: #ffffff;
+      }
+      .data-status, .notice-card, .notice-block {
+        background: #ffffff;
+        color: #000000;
+        border-color: #000000;
+        box-shadow: none;
+      }
+      .card, .notice-card {
         box-shadow: none;
         border: 1px solid #666666;
         break-inside: avoid;
         margin-bottom: 12px;
         padding: 14px;
       }
-      .grid { display: block; }
-      .grid .card { margin-bottom: 12px; }
+      .grid, .notice-grid { display: block; }
+      .grid .card, .notice-block { margin-bottom: 12px; }
       .result-date { color: #000000; font-size: 18pt; }
       .check-item.flagged { background: #ffffff; border: 1.5px solid #000000; }
     }
@@ -474,7 +558,11 @@
         <span class="badge">依據：土地法 §34-1 / 民法 §120、§122</span>
       </div>
       <h1>土地法 34-1 存證信函 15 天急診室</h1>
-      <p>優先購買權法定截止日試算、送達方式風險提示與五大排雷自檢工具（符合無障礙 AA 規範）</p>
+      <p>優先購買權法定截止日試算、送達方式風險提示與五大排雷自檢工具</p>
+      <div class="hero-meta-note">
+        <span>【輔助試算聲明】本工具由生成式人工智慧（Google Gemini）輔助產製並經人工檢核，試算與提示僅供參考，不構成正式法律意見。</span>
+        <a href="#sec-notice">查看完整聲明與資料來源</a>
+      </div>
     </header>
 
     <noscript>
@@ -487,7 +575,7 @@
       <!-- 報讀軟體即時狀態通知區 -->
       <div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-      <!-- 外部假日資料同步狀態提示（供視覺與報讀軟體同步掌握資料版本） -->
+      <!-- 外部假日資料同步狀態提示 -->
       <div id="dataStatusBanner" class="data-status" role="status" aria-live="polite" aria-atomic="true">
         正在載入最新台灣國定假日與補行上班日資料…
       </div>
@@ -508,7 +596,7 @@
 
           <div class="form-group">
             <label for="caseName">案件備註（選填，列印備忘單用）</label>
-            <input type="text" id="caseName" placeholder="例如：臺北市士林區某段 123 地號共有土地" />
+            <input type="text" id="caseName" placeholder="例如：某市某區某段 123 地號共有土地" />
           </div>
 
           <div class="form-group">
@@ -650,10 +738,32 @@
           <li><strong>同步確認資金與謄本：</strong>優先購買權一旦行使即成立買賣契約，請先確認自備款與貸款額度，並申請最新一類或二類土地登記謄本核對他項權利（如抵押權、查封登記）。</li>
         </ol>
       </section>
+
+      <!-- 明確揭露：生成式 AI 輔助產製聲明與免責聲明 -->
+      <section id="sec-notice" class="notice-card" aria-labelledby="sec5-title">
+        <h2 id="sec5-title">5. 重要聲明（生成式 AI 輔助產製揭露與免責事項）</h2>
+        <div class="notice-grid">
+          <div class="notice-block">
+            <h3>【生成式人工智慧輔助產製聲明】</h3>
+            <p>
+              本網頁工具之程式架構、試算介面與法規常識提示內容，係運用生成式人工智慧（Google Gemini）輔助產製，並經人工檢視、測試與修正後公開提供使用。所有運算均於您的瀏覽器端完成，不會蒐集或回傳您輸入的任何案件備註與日期資料。
+            </p>
+          </div>
+          <div class="notice-block is-disclaimer">
+            <h3>【試算與法律免責聲明】</h3>
+            <p>
+              本工具僅供一般性 15 日法定期間試算與實務常見風險自我檢核之輔助參考，<strong>不構成正式法律意見、訴訟建議或任何法定效力之認定</strong>。個案如涉高額不動產交易、送達效力爭議或複雜法律關係，請務必諮詢專業律師或地政士。
+            </p>
+          </div>
+        </div>
+        <p class="notice-source" id="noticeDataSource">
+          <strong>【假日資料來源】</strong>國定假日與補行上班日資料介接自政府資料開放平臺（data.gov.tw）「中華民國政府行政機關辦公日曆表」（資料提供機關：行政院人事行政總處）；實際放假日與補班日仍以行政院人事行政總處最新公告為準。
+        </p>
+      </section>
     </main>
 
     <footer class="footer-note" role="contentinfo" id="footerNote">
-      本工具為試算與法規常識檢核輔助，實際放假日與補班日仍以行政院人事行政總處最新公告為準。個案如涉高額不動產或複雜法律爭議，請務必諮詢專業律師或地政士。
+      本工具為輔助試算與法規常識檢核用途，係由生成式 AI（Google Gemini）輔助產製並經人工檢核；實際放假日仍以行政院人事行政總處最新公告為準。
     </footer>
   </div>
 
@@ -661,8 +771,8 @@
     // 內建靜態備援假日資料（當外部 data/holidays.json 暫時無法連線時自動降級使用）
     const FALLBACK_CALENDAR_DATA = {
       source: "內建離線備援資料（行政院人事行政總處辦公日曆表）",
-      lastChecked: "2026-12-15",
-      lastDataChanged: "2026-12-15",
+      lastChecked: "2026-12-16",
+      lastDataChanged: "2026-12-16",
       coveredYears: [2025, 2026, 2027],
       holidays: {
         "2025-01-01": "中華民國開國紀念日（元旦）",
@@ -719,7 +829,6 @@
       }
     };
 
-    // 目前啟用中的行事曆資料
     let calendarData = FALLBACK_CALENDAR_DATA;
     const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -758,7 +867,6 @@
 
     function getRestReason(date) {
       const iso = formatDateISO(date);
-      // 先判斷是否為補行上班日（即使是週六也不得順延）
       if (calendarData.makeupWorkdays && calendarData.makeupWorkdays[iso]) {
         return null;
       }
@@ -785,7 +893,7 @@
       const badge = document.getElementById("holidayCoverageBadge");
       badge.textContent = isFallback
         ? `離線備援模式｜涵蓋 ${yearsLabel} 台灣國定假日`
-        : `自動同步假日｜涵蓋 ${yearsLabel}（檢核：${checkedDate}）`;
+        : `官方開放資料同步｜涵蓋 ${yearsLabel}（檢核：${checkedDate}）`;
 
       const banner = document.getElementById("dataStatusBanner");
       if (isFallback) {
@@ -802,9 +910,9 @@
           `<strong>【假日資料已同步】</strong>涵蓋 ${yearsLabel} 台灣國定假日與補行上班日｜資料來源：${calendarData.source}｜最後自動檢核日：${checkedDate}。`;
       }
 
-      const footer = document.getElementById("footerNote");
-      footer.textContent =
-        `本工具為試算與法規常識檢核輔助，目前套用 ${yearsLabel} 台灣國定假日與補行上班日資料（最後檢核日：${checkedDate}；實際放假日仍以行政院人事行政總處最新公告為準）。個案如涉高額不動產或複雜法律爭議，請務必諮詢專業律師或地政士。`;
+      const noticeSource = document.getElementById("noticeDataSource");
+      noticeSource.innerHTML =
+        `<strong>【假日資料來源】</strong>目前套用 ${yearsLabel} 國定假日與補行上班日資料（來源：${calendarData.source}；最後檢核日：${checkedDate}）。實際放假日與補班日仍以行政院人事行政總處最新公告為準。`;
     }
 
     async function loadExternalHolidays() {
@@ -820,7 +928,7 @@
         }
 
         calendarData = {
-          source: data.source || "行政院人事行政總處辦公日曆表",
+          source: data.source || "政府資料開放平臺（data.gov.tw）— 行政院人事行政總處政府行政機關辦公日曆表",
           lastChecked: data.lastChecked || "",
           lastDataChanged: data.lastDataChanged || "",
           coveredYears: data.coveredYears,
@@ -829,7 +937,7 @@
         };
         updateCalendarMetaUI(false);
         calculate();
-        announceSR(`已載入最新國定假日資料，涵蓋 ${formatYearRange(calendarData.coveredYears)}，試算結果已更新。`);
+        announceSR(`已載入最新官方國定假日資料，涵蓋 ${formatYearRange(calendarData.coveredYears)}，試算結果已更新。`);
       } catch (err) {
         console.warn("外部假日檔載入失敗，切換為內建備援資料：", err);
         calendarData = FALLBACK_CALENDAR_DATA;
@@ -919,7 +1027,6 @@
         holidayNote.style.display = "none";
       }
 
-      // 檢查試算年份是否超出目前假日檔涵蓋範圍
       const covered = Array.isArray(calendarData.coveredYears) ? calendarData.coveredYears : [];
       const checkYears = Array.from(new Set([rawEnd.getFullYear(), finalEnd.getFullYear()]));
       const missingYears = checkYears.filter(y => !covered.includes(y));
@@ -931,7 +1038,6 @@
         yearRangeWarning.style.display = "none";
       }
 
-      // 倒數天數計算（以使用者裝置今日為準）
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const diffMs = finalEnd.getTime() - today.getTime();
@@ -1015,7 +1121,6 @@
       announceSR("已重設全部欄位與勾選項目。");
     }
 
-    // 初始化：先預設帶入今日日期並計算，同時非同步載入最新外部假日資料
     (function init() {
       const now = new Date();
       document.getElementById("receivedDate").value = formatDateISO(now);
