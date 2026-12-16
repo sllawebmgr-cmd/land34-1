@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: 簽出專案程式碼
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: 設定 Python 環境
         uses: actions/setup-python@v5
